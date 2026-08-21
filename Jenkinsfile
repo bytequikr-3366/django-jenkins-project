@@ -24,6 +24,7 @@ pipeline {
             }
         }
 
+
         stage('Run Django Tests') {
             steps {
                 sh '''
@@ -32,6 +33,7 @@ pipeline {
                 '''
             }
         }
+
 
         stage('Push Docker Image') {
             steps {
@@ -45,10 +47,13 @@ pipeline {
                     sh '''
                         echo "DOCKERPASSWORD"|dockerlogin-u"DOCKER_USERNAME" --password-stdin
 
+
                         docker tag DOCKERIMAGE:{BUILD_NUMBER} ${DOCKER_IMAGE}:latest
+
 
                         docker push DOCKERIMAGE:{BUILD_NUMBER}
                         docker push ${DOCKER_IMAGE}:latest
+
 
                         docker logout
                     '''
@@ -56,13 +61,16 @@ pipeline {
             }
         }
 
+
         stage('Deploy') {
             steps {
                 sh '''
                     docker pull ${DOCKER_IMAGE}:latest
 
+
                     docker stop ${CONTAINER_NAME} || true
                     docker rm ${CONTAINER_NAME} || true
+
 
                     docker run -d \
                         --name ${CONTAINER_NAME} \
@@ -73,17 +81,15 @@ pipeline {
         }
     }
 
+
     post {
         success {
             echo 'CI/CD Pipeline completed successfully!'
         }
 
+
         failure {
             echo 'CI/CD Pipeline failed!'
         }
     }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 88b55902b1f92aa3b7ff8c6e90dd41437d265dd5
