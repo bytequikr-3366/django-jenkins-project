@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout(true)
+    }
+
     environment {
         DOCKER_IMAGE = 'bytequikr/django-jenkins-app'
     }
@@ -26,6 +30,22 @@ pipeline {
             }
         }
 
+        stage('Docker Hub Login') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USERNAME',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+                    '''
+                }
+            }
+        }
+
         stage('Push Docker Image') {
             steps {
                 sh "docker push ${DOCKER_IMAGE}:${BUILD_NUMBER}"
@@ -40,9 +60,14 @@ pipeline {
     }
 
     post {
+        always {
+            sh 'docker logout || true'
+        }
+
         success {
             echo 'CI/CD Pipeline completed successfully!'
         }
+
         failure {
             echo 'CI/CD Pipeline failed!'
         }
