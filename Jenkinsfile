@@ -1,13 +1,17 @@
 pipeline {
 
+
     agent any
+
 
     environment {
         DOCKER_IMAGE = 'bytequikr/django-jenkins-app'
         CONTAINER_NAME = 'django-jenkins-container'
     }
 
+
     stages {
+
 
         stage('Checkout') {
             steps {
@@ -15,6 +19,7 @@ pipeline {
                     url: 'https://github.com/bytequikr-3366/django-jenkins-project.git'
             }
         }
+
 
         stage('Build Docker Image') {
             steps {
