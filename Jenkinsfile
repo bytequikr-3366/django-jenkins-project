@@ -82,4 +82,8 @@ pipeline {
             echo 'CI/CD Pipeline failed!'
         }
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 88b55902b1f92aa3b7ff8c6e90dd41437d265dd5
